@@ -1,6 +1,7 @@
 package com.rmo.agent_limit_service.service;
 
 import com.rmo.agent_limit_service.dto.LimitResponseDto;
+import com.rmo.agent_limit_service.dto.RemainingBalanceResponseDto;
 import com.rmo.agent_limit_service.dto.ValidateResponseDto;
 import com.rmo.agent_limit_service.entity.AgentDailyUsage;
 import com.rmo.agent_limit_service.entity.AgentLimit;
@@ -66,4 +67,21 @@ public class AgentLimitService {
         usage.setUsedAmount(usage.getUsedAmount().add(amount));
         usageRepo.save(usage);
     }
+
+    public RemainingBalanceResponseDto getRemainingBalance(UUID agentId) {
+
+        AgentLimit limit = limitRepo.findByAgentIdAndIsActiveTrue(agentId)
+                .orElseThrow(() -> new RuntimeException("AGENT_LIMIT_NOT_FOUND"));
+
+        BigDecimal remaining = limit.getDailyLimitAmount()
+                .subtract(limit.getConsumedAmount());
+
+        return new RemainingBalanceResponseDto(
+                agentId,
+                limit.getDailyLimitAmount(),
+                limit.getConsumedAmount(),
+                remaining
+        );
+    }
+
 }

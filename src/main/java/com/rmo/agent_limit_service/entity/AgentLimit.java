@@ -23,5 +23,8 @@ public class AgentLimit {
     @Column(nullable = false)
     private BigDecimal dailyLimitAmount;
 
+    @Column(nullable = false)
+    private BigDecimal consumedAmount;
+
     private boolean isActive;
 }

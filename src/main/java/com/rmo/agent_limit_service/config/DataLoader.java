@@ -21,6 +21,7 @@ public class DataLoader implements CommandLineRunner {
         limit.setAgentId(UUID.fromString("11111111-1111-1111-1111-111111111111"));
         limit.setDailyLimitAmount(new BigDecimal("50000"));
         limit.setActive(true);
+        limit.setConsumedAmount(BigDecimal.ZERO);
         repo.save(limit);
     }
 }

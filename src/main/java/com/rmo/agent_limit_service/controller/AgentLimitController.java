@@ -1,12 +1,10 @@
 package com.rmo.agent_limit_service.controller;
 
-import com.rmo.agent_limit_service.dto.ConsumeRequestDto;
-import com.rmo.agent_limit_service.dto.LimitResponseDto;
-import com.rmo.agent_limit_service.dto.ValidateRequestDto;
-import com.rmo.agent_limit_service.dto.ValidateResponseDto;
+import com.rmo.agent_limit_service.dto.*;
 import com.rmo.agent_limit_service.service.AgentLimitService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -21,10 +19,9 @@ public class AgentLimitController {
     @GetMapping("/limit")
     public LimitResponseDto getLimit(
             @PathVariable UUID agentId,
-            @RequestAttribute("jwtAgentId") UUID jwtAgentId) {
+            Authentication authentication) {
 
-        System.out.println("Path agentId: " + agentId);
-        System.out.println("JWT agentId: " + jwtAgentId);
+        UUID jwtAgentId = (UUID) authentication.getPrincipal();
 
         validateAgent(agentId, jwtAgentId);
         return service.getLimit(agentId);
@@ -34,7 +31,9 @@ public class AgentLimitController {
     public ValidateResponseDto validate(
             @PathVariable UUID agentId,
             @RequestBody ValidateRequestDto dto,
-            @RequestAttribute("jwtAgentId") UUID jwtAgentId) {
+            Authentication authentication) {
+
+        UUID jwtAgentId = (UUID) authentication.getPrincipal();
 
         validateAgent(agentId, jwtAgentId);
         return service.validate(agentId, dto.getTransactionAmount());
@@ -44,11 +43,25 @@ public class AgentLimitController {
     public void consume(
             @PathVariable UUID agentId,
             @RequestBody ConsumeRequestDto dto,
-            @RequestAttribute("jwtAgentId") UUID jwtAgentId) {
+            Authentication authentication) {
+
+        UUID jwtAgentId = (UUID) authentication.getPrincipal();
 
         validateAgent(agentId, jwtAgentId);
         service.consume(agentId, dto.getAmount());
     }
+    @GetMapping("/remaining-balance")
+    public RemainingBalanceResponseDto getRemainingBalance(
+            @PathVariable UUID agentId,
+            Authentication authentication){
+
+        UUID jwtAgentId = (UUID) authentication.getPrincipal();
+
+        validateAgent(agentId, jwtAgentId);
+        validateAgent(agentId, jwtAgentId);
+        return service.getRemainingBalance(agentId);
+    }
+
 
     private void validateAgent(UUID pathId, UUID jwtId) {
         if (!pathId.equals(jwtId)) {
